@@ -81,7 +81,11 @@ header h1 { font-size:calc(3.2 * var(--vh)); font-weight:900; letter-spacing:.3e
 .sold .li { color:var(--red); } .sold .li .n { text-decoration:line-through; text-decoration-thickness:calc(.4 * var(--vh)); }
 .sold .li span.t { font-size:calc(2.2 * var(--vh)); color:var(--muted); font-weight:600; }
 .cols2 { columns:2; column-gap:2vw; display:block; } .cols2 .li { break-inside:avoid; margin-bottom:calc(1 * var(--vh)); }
-#off { position:fixed; inset:0; background:#000; display:none; }
+#off { position:fixed; inset:0; background:#000; display:none; z-index:3; }
+/* Max 09/12: la lavagna si alterna col logo di Natale (20 s lavagna, 5 s logo), fino al 26/12 */
+#xmas { position:fixed; inset:0; background:#fff; z-index:2; opacity:0; pointer-events:none; transition:opacity .6s; }
+#xmas.on { opacity:1; }
+#xmas img { width:100%; height:100%; object-fit:contain; }
 #flash { position:fixed; inset:0; border:calc(1 * var(--vh)) solid #8cc640; pointer-events:none; opacity:0; transition:opacity .6s; }
 </style>
 </head>
@@ -99,7 +103,7 @@ header h1 { font-size:calc(3.2 * var(--vh)); font-weight:900; letter-spacing:.3e
     <section class="panel limited slim" id="p-limited"><h2>Limited Stock</h2><span class="none">none right now</span><div class="list" id="limited"></div></section>
   </div>
 </div>
-<div id="off"></div><div id="flash"></div>
+<div id="xmas"><img alt="" src="https://1cos.github.io/monitor-sala/foto/logo_c0e2af418b.jpg"></div><div id="off"></div><div id="flash"></div>
 <script>
 function setVh() { document.documentElement.style.setProperty('--vh', (window.innerHeight / 100) + 'px'); }
 setVh(); addEventListener('resize', setVh);
@@ -144,6 +148,7 @@ function render(p) {
   L.innerHTML = lim.length ? lim.map(x => `<div class="li"><span>${esc(x.item)}</span><span class="qty${x.qty <= 2 ? ' low' : ''}">${x.qty}</span></div>`).join('') : '';
   S.innerHTML = so.length ? so.map(x => `<div class="li"><span class="n">${esc(x.item)}</span><span class="t">${x.at ? new Date(x.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) : ''}</span></div>`).join('') : '';
   if (lastRev !== null && p.rev !== lastRev) { const f = document.getElementById('flash'); f.style.opacity = 1; setTimeout(() => f.style.opacity = 0, 1200); }
+  if (lastRev !== null && p.rev !== lastRev) giroLogo();   // novità dalla cucina: subito la lavagna
   lastRev = p.rev;
 }
 async function tick() {
@@ -159,8 +164,20 @@ async function tick() {
 }
 function clock() { document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }); }
 // B-95c: la pagina si aggiorna da sola quando ne esce una nuova (controlla ogni 5 minuti, ricarica solo se la versione cambia)
-const PAGE_V = 'left-red-20261127';
+const PAGE_V = 'xmas-logo-20261209';
 setInterval(async () => { try { const t = await (await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })).text(); const m = t.match(/const PAGE_V = '([^']+)'/); if (m && m[1] !== PAGE_V) location.reload(); } catch (e) {} }, 300000);
+// Logo di Natale: 20 s lavagna, 5 s logo
+const LOGO_FINO = Date.parse('2026-12-27T05:59:00Z'), BOARD_MS = 20000, LOGO_MS = 5000;
+let tLogo;
+function giroLogo() {
+  const x = document.getElementById('xmas'), img = x.firstElementChild;
+  clearTimeout(tLogo); x.classList.remove('on');
+  tLogo = setTimeout(() => {
+    if (Date.now() < LOGO_FINO && img.complete && img.naturalWidth) x.classList.add('on');   // se l'immagine non c'è, resta la lavagna
+    tLogo = setTimeout(giroLogo, LOGO_MS);
+  }, BOARD_MS);
+}
+giroLogo();
 clock(); setInterval(clock, 10000);
 tick(); setInterval(tick, POLL_MS);
 </script>
