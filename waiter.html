@@ -164,10 +164,10 @@ async function tick() {
 }
 function clock() { document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }); }
 // B-95c: la pagina si aggiorna da sola quando ne esce una nuova (controlla ogni 5 minuti, ricarica solo se la versione cambia)
-const PAGE_V = 'xmas-verde-20261209';
+const PAGE_V = 'xmas-31dic-20261210';
 setInterval(async () => { try { const t = await (await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })).text(); const m = t.match(/const PAGE_V = '([^']+)'/); if (m && m[1] !== PAGE_V) location.reload(); } catch (e) {} }, 300000);
 // Logo di Natale: 30 s lavagna, 5 s logo
-const LOGO_FINO = Date.parse('2026-12-27T05:59:00Z'), BOARD_MS = 30000, LOGO_MS = 5000;
+const LOGO_FINO = Date.parse('2027-01-01T05:59:00Z'), BOARD_MS = 30000, LOGO_MS = 5000;
 let tLogo;
 function giroLogo() {
   const x = document.getElementById('xmas'), img = x.firstElementChild;
