@@ -83,10 +83,10 @@ header h1 { font-size:calc(3.2 * var(--vh)); font-weight:900; letter-spacing:.3e
 .cols2 { columns:2; column-gap:2vw; display:block; } .cols2 .li { break-inside:avoid; margin-bottom:calc(1 * var(--vh)); }
 #off { position:fixed; inset:0; background:#000; display:none; z-index:3; }
 /* Max 09/12: la lavagna si alterna col logo di Natale (30 s lavagna, 5 s logo), fino al 26/12 */
-#xmas, #filet { position:fixed; inset:0; background:inherit; z-index:2; opacity:0; pointer-events:none; transition:opacity .6s; }
-#xmas.on, #filet.on { opacity:1; }
-#xmas img, #filet img { width:100%; height:100%; object-fit:contain; }
-#filet { background:#fff; }
+#xmas, #filet, #risotto { position:fixed; inset:0; background:inherit; z-index:2; opacity:0; pointer-events:none; transition:opacity .6s; }
+#xmas.on, #filet.on, #risotto.on { opacity:1; }
+#xmas img, #filet img, #risotto img { width:100%; height:100%; object-fit:contain; }
+#filet, #risotto { background:#fff; }
 #flash { position:fixed; inset:0; border:calc(1 * var(--vh)) solid #8cc640; pointer-events:none; opacity:0; transition:opacity .6s; }
 </style>
 </head>
@@ -104,7 +104,7 @@ header h1 { font-size:calc(3.2 * var(--vh)); font-weight:900; letter-spacing:.3e
     <section class="panel limited slim" id="p-limited"><h2>Limited Stock</h2><span class="none">none right now</span><div class="list" id="limited"></div></section>
   </div>
 </div>
-<div id="xmas"><img alt="" src="waiter-xmas.png"></div><div id="filet"><img alt="" src="waiter-filet.jpg"></div><div id="off"></div><div id="flash"></div>
+<div id="xmas"><img alt="" src="waiter-xmas.png"></div><div id="filet"><img alt="" src="waiter-filet.jpg"></div><div id="risotto"><img alt="" src="waiter-risotto.jpg"></div><div id="off"></div><div id="flash"></div>
 <script>
 function setVh() { document.documentElement.style.setProperty('--vh', (window.innerHeight / 100) + 'px'); }
 setVh(); addEventListener('resize', setVh);
@@ -165,11 +165,11 @@ async function tick() {
 }
 function clock() { document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }); }
 // B-95c: la pagina si aggiorna da sola quando ne esce una nuova (controlla ogni 5 minuti, ricarica solo se la versione cambia)
-const PAGE_V = 'filet-foto-20261212';
+const PAGE_V = 'risotto-foto-20261212';
 setInterval(async () => { try { const t = await (await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })).text(); const m = t.match(/const PAGE_V = '([^']+)'/); if (m && m[1] !== PAGE_V) location.reload(); } catch (e) {} }, 300000);
 // Rotazione: 30 s lavagna, poi una foto (filetto feature 4 s / logo di Natale 5 s), a turno
 const LOGO_FINO = Date.parse('2027-01-01T05:59:00Z'), BOARD_MS = 30000;
-const SLIDE = [ { id:'filet', ms:4000 }, { id:'xmas', ms:5000, fino:LOGO_FINO } ];
+const SLIDE = [ { id:'filet', ms:4000 }, { id:'risotto', ms:4000 }, { id:'xmas', ms:5000, fino:LOGO_FINO } ];
 let tLogo, iSlide = 0;
 function giroLogo() {
   clearTimeout(tLogo);
