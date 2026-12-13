@@ -50,6 +50,11 @@ header h1 { font-size:calc(3.2 * var(--vh)); font-weight:900; letter-spacing:.3e
 .portions { font-weight:900; font-size:calc(4.6 * var(--vh)); margin-left:auto; color:var(--redstrong); white-space:nowrap; }
 .dish-desc-row { display:flex; align-items:flex-start; gap:1vw; margin-top:calc(1 * var(--vh)); }
 .fcard .dish-desc-row .dish-desc, .risotto .dish-desc-row .dish-desc { margin-top:0; flex:1; min-width:0; }
+/* 12/12 Max: piatto finito (0 left / 86) = grande X rossa in alto a destra, cosi' i camerieri capiscono subito */
+.x86 { position:absolute; top:0; right:.5vw; z-index:5; color:var(--redstrong); font-weight:900; font-size:calc(17 * var(--vh)); line-height:1; pointer-events:none; text-shadow:0 0 calc(.6 * var(--vh)) rgba(255,255,255,.9); }
+#p-risotto .x86 { font-size:calc(11 * var(--vh)); top:calc(3 * var(--vh)); }
+.x86.sm { font-size:calc(5.5 * var(--vh)); position:static; margin-left:auto; text-shadow:none; }
+.dead .dish-title { text-decoration:line-through; text-decoration-thickness:calc(.6 * var(--vh)); text-decoration-color:var(--redstrong); }
 .allerg { color:var(--muted); } .allerg b { color:var(--text); }
 .check { background:#dff3c4; color:var(--ok); font-weight:800; border-radius:99px; padding:calc(.2 * var(--vh)) 1vw; }
 .nocheck { background:var(--orange); color:#2b1500; font-weight:800; border-radius:99px; padding:calc(.2 * var(--vh)) 1vw; }
@@ -118,9 +123,10 @@ function dishHTML(d, cls) {
   const al = d.allergens ? `<span class="allerg">Allergens: <b>${esc(d.allergens)}</b></span>` : '';
   const ing = d.ingredients ? `<div class="dish-desc" style="font-size:var(--fi,2.3vh);color:var(--muted)">${esc(d.ingredients)}</div>` : '';
   const ver = d.verified ? '<span class="check">✓ Chef verified</span>' : '<span class="nocheck">Ask the kitchen for allergens</span>';
-  const por = d.portions != null ? `<span class="portions">(${d.portions} left)</span>` : '';
+  const por = d.portions != null && Number(d.portions) !== 0 ? `<span class="portions">(${d.portions} left)</span>` : '';
   const descRow = (d.description || por) ? `<div class="dish-desc-row">${d.description ? `<div class="dish-desc">${esc(d.description)}</div>` : ''}${por}</div>` : '';
-  return `<div class="${cls || ''}" style="display:flex;flex-direction:column;height:100%;min-height:0;"><div class="dish-title">${esc(d.title)}</div>${descRow}${ing}<div class="dish-meta">${al}${ver}</div></div>`;
+  const dead = d.portions === 0 || d.portions === '0';
+  return `<div class="${cls || ''}${dead ? ' dead' : ''}" style="position:relative;display:flex;flex-direction:column;height:100%;min-height:0;">${dead ? '<div class="x86">✕</div>' : ''}<div class="dish-title">${esc(d.title)}</div>${descRow}${ing}<div class="dish-meta">${al}${ver}</div></div>`;
 }
 function dish(el, d) {   // Risotto of the Day (una sola)
   const b = el.querySelector('.body');
@@ -146,8 +152,8 @@ function render(p) {
   const L = document.getElementById('limited'), S = document.getElementById('sold');
   L.className = 'list' + (lim.length > 3 ? ' cols2' : ''); S.className = 'list';
   document.getElementById('p-limited').classList.toggle('slim', !lim.length); document.getElementById('p-sold').hidden = !so.length;
-  L.innerHTML = lim.length ? lim.map(x => `<div class="li"><span>${esc(x.item)}</span><span class="qty${x.qty <= 2 ? ' low' : ''}">${x.qty}</span></div>`).join('') : '';
-  S.innerHTML = so.length ? so.map(x => `<div class="li"><span class="n">${esc(x.item)}</span><span class="t">${x.at ? new Date(x.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) : ''}</span></div>`).join('') : '';
+  L.innerHTML = lim.length ? lim.map(x => `<div class="li"><span>${esc(x.item)}</span>${Number(x.qty) === 0 ? '<span class="x86 sm">✕</span>' : ''}<span class="qty${x.qty <= 2 ? ' low' : ''}">${x.qty}</span></div>`).join('') : '';
+  S.innerHTML = so.length ? so.map(x => `<div class="li"><span class="x86 sm" style="margin-left:0;margin-right:1vw">✕</span><span class="n">${esc(x.item)}</span><span class="t">${x.at ? new Date(x.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) : ''}</span></div>`).join('') : '';
   if (lastRev !== null && p.rev !== lastRev) { const f = document.getElementById('flash'); f.style.opacity = 1; setTimeout(() => f.style.opacity = 0, 1200); }
   if (lastRev !== null && p.rev !== lastRev) giroLogo();   // novità dalla cucina: subito la lavagna
   lastRev = p.rev;
@@ -165,7 +171,7 @@ async function tick() {
 }
 function clock() { document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }); }
 // B-95c: la pagina si aggiorna da sola quando ne esce una nuova (controlla ogni 5 minuti, ricarica solo se la versione cambia)
-const PAGE_V = 'risotto-foto-20261212';
+const PAGE_V = 'croce-86-20261212';
 setInterval(async () => { try { const t = await (await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })).text(); const m = t.match(/const PAGE_V = '([^']+)'/); if (m && m[1] !== PAGE_V) location.reload(); } catch (e) {} }, 300000);
 // Rotazione: 30 s lavagna, poi una foto (filetto feature 4 s / logo di Natale 5 s), a turno
 const LOGO_FINO = Date.parse('2027-01-01T05:59:00Z'), BOARD_MS = 30000;
