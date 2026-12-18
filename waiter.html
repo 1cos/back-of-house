@@ -109,7 +109,7 @@ header h1 { font-size:calc(3.2 * var(--vh)); font-weight:900; letter-spacing:.3e
     <section class="panel limited slim" id="p-limited"><h2>Limited Stock</h2><span class="none">none right now</span><div class="list" id="limited"></div></section>
   </div>
 </div>
-<div id="xmas"><img alt="" src="waiter-xmas.png"></div><div id="filet"><img alt="" src="waiter-filet.jpg"></div><div id="risotto"><img alt="" src="waiter-risotto.jpg"></div><div id="off"></div><div id="flash"></div>
+<div id="xmas"><img alt="" src="waiter-xmas.png"></div><div id="off"></div><div id="flash"></div>
 <script>
 function setVh() { document.documentElement.style.setProperty('--vh', (window.innerHeight / 100) + 'px'); }
 setVh(); addEventListener('resize', setVh);
@@ -171,11 +171,11 @@ async function tick() {
 }
 function clock() { document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }); }
 // B-95c: la pagina si aggiorna da sola quando ne esce una nuova (controlla ogni 5 minuti, ricarica solo se la versione cambia)
-const PAGE_V = 'croce-86-20261212';
+const PAGE_V = 'logo-solo-20261218';
 setInterval(async () => { try { const t = await (await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })).text(); const m = t.match(/const PAGE_V = '([^']+)'/); if (m && m[1] !== PAGE_V) location.reload(); } catch (e) {} }, 300000);
 // Rotazione: 30 s lavagna, poi una foto (filetto feature 4 s / logo di Natale 5 s), a turno
 const LOGO_FINO = Date.parse('2027-01-01T05:59:00Z'), BOARD_MS = 30000;
-const SLIDE = [ { id:'filet', ms:4000 }, { id:'risotto', ms:4000 }, { id:'xmas', ms:5000, fino:LOGO_FINO } ];
+const SLIDE = [ { id:'xmas', ms:5000, fino:LOGO_FINO } ];   // Max 18/12: tolte le foto filetto e risotto (vecchie), resta solo il logo 5 s
 let tLogo, iSlide = 0;
 function giroLogo() {
   clearTimeout(tLogo);
