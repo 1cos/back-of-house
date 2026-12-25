@@ -93,6 +93,20 @@ header h1 { font-size:calc(3.2 * var(--vh)); font-weight:900; letter-spacing:.3e
 #xmas img, #filet img, #risotto img { width:100%; height:100%; object-fit:contain; }
 #filet, #risotto { background:#fff; }
 #flash { position:fixed; inset:0; border:calc(1 * var(--vh)) solid #8cc640; pointer-events:none; opacity:0; transition:opacity .6s; }
+/* 24/12 Max: schermo piccolo (iPad con barra Safari). Limited in 2 colonne e piu' compatto; niente sovrapposizioni: la parte alta non esce mai dal suo spazio; nelle Feature l'elenco ingredienti sta su una riga */
+.row { overflow:hidden; }
+.side .panel { flex:0 1 auto; min-height:0; overflow:hidden; }
+.bottom .li { font-size:calc(2.6 * var(--vh)); padding-bottom:calc(.4 * var(--vh)); }
+.bottom .qty { font-size:calc(3.4 * var(--vh)); min-width:calc(6 * var(--vh)); }
+.crowded .risotto .dish-desc-row + .dish-desc { display:none; }
+.side .sold .li { font-size:calc(2.4 * var(--vh)); padding-bottom:calc(.4 * var(--vh)); } .side .sold .list { gap:calc(.6 * var(--vh)); } .side .sold .x86.sm { font-size:calc(3.6 * var(--vh)); }
+.bottom .panel { padding-top:calc(1 * var(--vh)); padding-bottom:calc(.8 * var(--vh)); }
+.bottom .panel h2 { margin-bottom:calc(.8 * var(--vh)); }
+.bottom .cols2 .li { margin-bottom:calc(.5 * var(--vh)); }
+.risotto .dish-title { font-size:calc(4 * var(--vh)); }
+.fgrid.n3 .dish-desc-row + .dish-desc, .fgrid.n2 .dish-desc-row + .dish-desc { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; -webkit-line-clamp:unset; }
+.fgrid.n3 { --ft:calc(4.2 * var(--vh)); --fd:calc(2.6 * var(--vh)); --fm:calc(2.4 * var(--vh)); --fp:calc(4 * var(--vh)); --fi:calc(2.2 * var(--vh)); }
+.risotto .dish-desc-row + .dish-desc { display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
 </style>
 </head>
 <body>
@@ -150,8 +164,8 @@ function render(p) {
   dish(document.getElementById('p-risotto'), b.risotto);
   const lim = b.limited || [], so = b.sold_out || [];
   const L = document.getElementById('limited'), S = document.getElementById('sold');
-  L.className = 'list' + (lim.length > 3 ? ' cols2' : ''); S.className = 'list';
-  document.getElementById('p-limited').classList.toggle('slim', !lim.length); document.getElementById('p-sold').hidden = !so.length;
+  L.className = 'list' + (lim.length > 1 ? ' cols2' : ''); S.className = 'list';
+  document.getElementById('p-limited').classList.toggle('slim', !lim.length); document.getElementById('p-sold').hidden = !so.length; document.querySelector('.side').classList.toggle('crowded', so.length > 1);
   L.innerHTML = lim.length ? lim.map(x => `<div class="li"><span>${esc(x.item)}</span>${Number(x.qty) === 0 ? '<span class="x86 sm">✕</span>' : ''}<span class="qty${x.qty <= 2 ? ' low' : ''}">${x.qty}</span></div>`).join('') : '';
   S.innerHTML = so.length ? so.map(x => `<div class="li"><span class="x86 sm" style="margin-left:0;margin-right:1vw">✕</span><span class="n">${esc(x.item)}</span><span class="t">${x.at ? new Date(x.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) : ''}</span></div>`).join('') : '';
   if (lastRev !== null && p.rev !== lastRev) { const f = document.getElementById('flash'); f.style.opacity = 1; setTimeout(() => f.style.opacity = 0, 1200); }
@@ -171,7 +185,7 @@ async function tick() {
 }
 function clock() { document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }); }
 // B-95c: la pagina si aggiorna da sola quando ne esce una nuova (controlla ogni 5 minuti, ricarica solo se la versione cambia)
-const PAGE_V = 'logo-solo-20261218';
+const PAGE_V = 'layout-piccolo-20261224';
 setInterval(async () => { try { const t = await (await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })).text(); const m = t.match(/const PAGE_V = '([^']+)'/); if (m && m[1] !== PAGE_V) location.reload(); } catch (e) {} }, 300000);
 // Rotazione: 30 s lavagna, poi una foto (filetto feature 4 s / logo di Natale 5 s), a turno
 const LOGO_FINO = Date.parse('2027-01-01T05:59:00Z'), BOARD_MS = 30000;
