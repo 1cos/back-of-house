@@ -88,9 +88,9 @@ header h1 { font-size:calc(3.2 * var(--vh)); font-weight:900; letter-spacing:.3e
 .cols2 { columns:2; column-gap:2vw; display:block; } .cols2 .li { break-inside:avoid; margin-bottom:calc(1 * var(--vh)); }
 #off { position:fixed; inset:0; background:#000; display:none; z-index:3; }
 /* Max 09/12: la lavagna si alterna col logo di Natale (30 s lavagna, 5 s logo), fino al 26/12 */
-#xmas, #filet, #risotto { position:fixed; inset:0; background:inherit; z-index:2; opacity:0; pointer-events:none; transition:opacity .6s; }
-#xmas.on, #filet.on, #risotto.on { opacity:1; }
-#xmas img, #filet img, #risotto img { width:100%; height:100%; object-fit:contain; }
+#xmas, #filet, #risotto, #foto { position:fixed; inset:0; background:inherit; z-index:2; opacity:0; pointer-events:none; transition:opacity .6s; }
+#xmas.on, #filet.on, #risotto.on, #foto.on { opacity:1; }
+#xmas img, #filet img, #risotto img, #foto img { width:100%; height:100%; object-fit:contain; }
 #filet, #risotto { background:#fff; }
 #flash { position:fixed; inset:0; border:calc(1 * var(--vh)) solid #8cc640; pointer-events:none; opacity:0; transition:opacity .6s; }
 /* 24/12 Max: schermo piccolo (iPad con barra Safari). Limited in 2 colonne e piu' compatto; niente sovrapposizioni: la parte alta non esce mai dal suo spazio; nelle Feature l'elenco ingredienti sta su una riga */
@@ -123,7 +123,7 @@ header h1 { font-size:calc(3.2 * var(--vh)); font-weight:900; letter-spacing:.3e
     <section class="panel limited slim" id="p-limited"><h2>Limited Stock</h2><span class="none">none right now</span><div class="list" id="limited"></div></section>
   </div>
 </div>
-<div id="xmas"><img alt="" src="waiter-xmas.png"></div><div id="off"></div><div id="flash"></div>
+<div id="xmas"><img alt="" src="waiter-xmas.png"></div><div id="foto"><img alt=""></div><div id="off"></div><div id="flash"></div>
 <script>
 function setVh() { document.documentElement.style.setProperty('--vh', (window.innerHeight / 100) + 'px'); }
 setVh(); addEventListener('resize', setVh);
@@ -185,15 +185,20 @@ async function tick() {
 }
 function clock() { document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }); }
 // B-95c: la pagina si aggiorna da sola quando ne esce una nuova (controlla ogni 5 minuti, ricarica solo se la versione cambia)
-const PAGE_V = 'layout-piccolo-20261224';
+const PAGE_V = 'foto60-20261231';
 setInterval(async () => { try { const t = await (await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })).text(); const m = t.match(/const PAGE_V = '([^']+)'/); if (m && m[1] !== PAGE_V) location.reload(); } catch (e) {} }, 300000);
 // Rotazione: 30 s lavagna, poi una foto (filetto feature 4 s / logo di Natale 5 s), a turno
 const LOGO_FINO = Date.parse('2027-01-01T05:59:00Z'), BOARD_MS = 30000;
-const SLIDE = [ { id:'xmas', ms:5000, fino:LOGO_FINO } ];   // Max 18/12: tolte le foto filetto e risotto (vecchie), resta solo il logo 5 s
-let tLogo, iSlide = 0;
+// Max 31/12: le 60 foto dei ragazzi della cheese wheel, 5 s ciascuna, alternate alla lavagna (30 s), SOLO fino a FOTO_FINO
+const FOTO_FINO = LOGO_FINO;
+const FOTO = ["cw_01.jpg", "cw_02.jpg", "cw_03.jpg", "cw_04.jpg", "cw_07.jpg", "cw_08.jpg", "cw_09.jpg", "cw_101.jpg", "cw_103.jpg", "cw_105.jpg", "cw_108.jpg", "cw_110.jpg", "cw_111.jpg", "cw_114.jpg", "cw_116.jpg", "cw_117.jpg", "cw_119.jpg", "cw_12.jpg", "cw_122.jpg", "cw_13.jpg", "cw_16.jpg", "cw_17.jpg", "cw_18.jpg", "cw_21.jpg", "cw_23.jpg", "cw_24.jpg", "cw_25.jpg", "cw_28.jpg", "cw_30.jpg", "cw_32.jpg", "cw_35.jpg", "cw_36.jpg", "cw_39.jpg", "cw_42.jpg", "cw_43.jpg", "cw_45.jpg", "cw_46.jpg", "cw_48.jpg", "cw_51.jpg", "cw_53.jpg", "cw_54.jpg", "cw_57.jpg", "cw_58.jpg", "cw_60.jpg", "cw_61.jpg", "cw_64.jpg", "cw_66.jpg", "cw_68.jpg", "cw_69.jpg", "cw_72.jpg", "cw_76.jpg", "cw_77.jpg", "cw_78.jpg", "cw_81.jpg", "cw_82.jpg", "cw_84.jpg", "cw_88.jpg", "cw_89.jpg", "cw_91.jpg", "cw_93.jpg"];
+const SLIDE = [ { id:'xmas', ms:5000, fino:LOGO_FINO }, ...FOTO.map(f => ({ id:'foto', ms:5000, fino:FOTO_FINO, src:'waiter-cw/' + f })) ];
+let tLogo, iSlide = Math.floor(Math.random() * SLIDE.length);
 function giroLogo() {
   clearTimeout(tLogo);
   for (const s of SLIDE) document.getElementById(s.id).classList.remove('on');
+  const nx = SLIDE[iSlide % SLIDE.length];
+  if (nx.src && (!nx.fino || Date.now() < nx.fino)) document.querySelector('#foto img').src = nx.src;   // la carico durante la lavagna, così è pronta
   tLogo = setTimeout(() => {
     const s = SLIDE[iSlide % SLIDE.length]; iSlide++;
     const x = document.getElementById(s.id), img = x.firstElementChild;
